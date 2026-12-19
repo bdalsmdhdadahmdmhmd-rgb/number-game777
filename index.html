@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خمّن الرقم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0f0c29;
+      --bg2: #302b63;
+      --bg3: #24243e;
+      --accent: #8b5cf6;
+      --accent2: #06b6d4;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Cairo', Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      background-size: 200% 200%;
+      animation: bgMove 14s ease infinite;
+      overflow-x: hidden;
+    }
+    @keyframes bgMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 32px 28px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      animation: pop 0.6s ease both;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 34px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { margin: 0 0 20px; color: var(--muted); }
+
+    /* مستويات الصعوبة */
+    .levels { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+    .level {
+      flex: 1;
+      padding: 8px 0;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .level:hover { color: var(--text); border-color: var(--accent); }
+    .level.active {
+      color: white;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* شريط المدى */
+    .range-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+    .range-bar {
+      position: relative;
+      height: 10px;
+      margin: 6px 0 22px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: left 0.4s ease, right 0.4s ease;
+    }
+
+    .row { display: flex; gap: 10px; justify-content: center; }
+    input {
+      width: 140px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.3);
+    }
+    input.shake { animation: shake 0.4s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .btn {
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139, 92, 246, 0.45); }
+    .btn:active { transform: translateY(0); }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--muted);
+      font-size: 15px;
+      padding: 8px 18px;
+      margin-top: 18px;
+    }
+    .btn.ghost:hover { color: var(--text); box-shadow: none; }
+
+    #message { min-height: 64px; margin: 18px 0 6px; font-size: 22px; font-weight: 700; }
+    #message small { display: block; margin-top: 4px; font-size: 15px; font-weight: 400; color: var(--muted); }
+
+    .stats { display: flex; justify-content: space-around; color: var(--muted); font-size: 15px; }
+    .stats strong { color: var(--text); font-size: 20px; display: block; }
+
+    #history { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; min-height: 30px; }
+    .chip {
+      padding: 2px 12px;
+      font-size: 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      animation: pop 0.3s ease both;
+    }
+    .chip.up { color: var(--warn); }
+    .chip.down { color: var(--bad); }
+    .chip.win { color: var(--good); background: rgba(52, 211, 153, 0.15); }
+
+    /* الاحتفال */
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🎯 خمّن الرقم</h1>
+    <p class="sub">اختار المستوى وجرب تجيب الرقم بأقل محاولات</p>
+
+    <div class="levels" id="levels">
+      <button class="level" data-max="50">سهل</button>
+      <button class="level active" data-max="100">متوسط</button>
+      <button class="level" data-max="500">صعب</button>
+    </div>
+
+    <div class="range-label"><span id="lowLabel">1</span><span id="highLabel">100</span></div>
+    <div class="range-bar"><div class="range-fill" id="fill"></div></div>
+
+    <div class="row">
+      <input id="guessInput" type="number" inputmode="numeric" placeholder="؟" aria-label="تخمينك">
+      <button class="btn" id="guessBtn">خمّن</button>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+
+    <div class="stats">
+      <div><strong id="tries">0</strong>المحاولات</div>
+      <div><strong id="best">-</strong>أفضل نتيجة</div>
+    </div>
+
+    <div id="history"></div>
+
+    <button class="btn ghost" id="newBtn">🔄 لعبة جديدة</button>
+  </main>
+
+  <script>
+    var max = 100;
+    var low = 1;
+    var high = 100;
+    var secret = 0;
+    var tries = 0;
+    var finished = false;
+
+    var input = document.getElementById("guessInput");
+    var message = document.getElementById("message");
+
+    // أفضل نتيجة محفوظة لكل مستوى (لو المتصفح بيسمح بالحفظ)
+    function getBest() {
+      try { return localStorage.getItem("best" + max); } catch (e) { return null; }
+    }
+    function saveBest(value) {
+      try { localStorage.setItem("best" + max, value); } catch (e) {}
+    }
+
+    function updateRange() {
+      document.getElementById("lowLabel").textContent = low;
+      document.getElementById("highLabel").textContent = high;
+      var total = max - 1;
+      var left = ((max - high) / total) * 100;
+      var right = ((low - 1) / total) * 100;
+      var fill = document.getElementById("fill");
+      fill.style.left = left + "%";
+      fill.style.right = right + "%";
+    }
+
+    function updateBest() {
+      var best = getBest();
+      document.getElementById("best").textContent = best ? best : "-";
+    }
+
+    function newGame() {
+      low = 1;
+      high = max;
+      secret = Math.floor(Math.random() * max) + 1;
+      tries = 0;
+      finished = false;
+      input.value = "";
+      input.max = max;
+      message.innerHTML = "";
+      document.getElementById("tries").textContent = "0";
+      document.getElementById("history").innerHTML = "";
+      updateRange();
+      updateBest();
+      input.focus();
+    }
+
+    function addChip(text, type) {
+      var chip = document.createElement("span");
+      chip.className = "chip " + type;
+      chip.textContent = text;
+      document.getElementById("history").appendChild(chip);
+    }
+
+    function checkGuess() {
+      if (finished) return;
+      var guess = Number(input.value);
+
+      if (input.value === "" || guess < 1 || guess > max) {
+        message.innerHTML = "اكتب رقم من 1 لـ " + max + " 😄";
+        input.classList.remove("shake");
+        void input.offsetWidth; // إعادة تشغيل الحركة
+        input.classList.add("shake");
+        return;
+      }
+
+      tries = tries + 1;
+      document.getElementById("tries").textContent = tries;
+
+      if (guess === secret) {
+        finished = true;
+        message.style.color = "var(--good)";
+        message.innerHTML = "🎉 برافو! الرقم هو " + secret + "<small>جبته في " + tries + " محاولة</small>";
+        addChip(guess, "win");
+        var best = getBest();
+        if (!best || tries < Number(best)) {
+          saveBest(tries);
+          updateBest();
+          message.innerHTML += "<small>🏆 رقم قياسي جديد!</small>";
+        }
+        celebrate();
+      } else if (guess < secret) {
+        low = Math.max(low, guess + 1);
+        message.style.color = "var(--warn)";
+        message.innerHTML = "⬆️ الرقم أكبر من " + guess;
+        addChip(guess, "up");
+      } else {
+        high = Math.min(high, guess - 1);
+        message.style.color = "var(--bad)";
+        message.innerHTML = "⬇️ الرقم أصغر من " + guess;
+        addChip(guess, "down");
+      }
+
+      updateRange();
+      input.value = "";
+      input.focus();
+    }
+
+    function celebrate() {
+      var colors = ["#8b5cf6", "#06b6d4", "#34d399", "#fbbf24", "#f87171"];
+      for (var i = 0; i < 70; i++) {
+        var piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = 2 + Math.random() * 2 + "s";
+        piece.style.animationDelay = Math.random() * 0.6 + "s";
+        document.body.appendChild(piece);
+        setTimeout(function (p) { p.remove(); }.bind(null, piece), 4800);
+      }
+    }
+
+    // الأزرار
+    document.getElementById("guessBtn").addEventListener("click", checkGuess);
+    document.getElementById("newBtn").addEventListener("click", newGame);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") checkGuess();
+    });
+
+    var levelButtons = document.querySelectorAll(".level");
+    levelButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        levelButtons.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        max = Number(btn.getAttribute("data-max"));
+        newGame();
+      });
+    });
+
+    newGame();
+  </script>
+</body>
+</html>
